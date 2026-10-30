@@ -60,6 +60,7 @@ async function askConfirmation(question: string): Promise<boolean> {
 
 async function run(): Promise<void> {
   const apply = process.argv.includes('--apply');
+  const assumeYes = process.argv.includes('--yes');
   const config = readConfig();
   const proton = await connect(config.proton);
   const gmail = await connect(config.gmail).catch(async (error: unknown) => {
@@ -116,7 +117,7 @@ async function run(): Promise<void> {
       return;
     }
 
-    const confirmed = await askConfirmation(`\nMove ${flagged.length} mails to "${gmailTrash}"? [y/N] `);
+    const confirmed = assumeYes || await askConfirmation(`\nMove ${flagged.length} mails to "${gmailTrash}"? [y/N] `);
 
     if (!confirmed) {
       console.log('Aborted, nothing changed.');

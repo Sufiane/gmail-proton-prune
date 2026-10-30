@@ -26,3 +26,13 @@ Assumes all Gmail mail reaches Proton (history imported via Easy Switch + forwar
 npm run dry-run   # lists flagged mails (date, from, subject) + writes reports/*.csv
 npm run apply     # moves them to Gmail Trash
 ```
+
+## Weekly schedule (macOS)
+
+```bash
+./scripts/install-schedule.sh
+```
+
+Installs a launchd agent that runs every Sunday at 10:00: starts Proton Mail Bridge if needed, waits for it to sync, runs `--apply --yes` (retries up to 4 times, 5 min apart, on failure, e.g. an incomplete sync), quits Bridge if it started it, and shows a notification. `MAX_FLAGGED_RATIO` still aborts the run. Log: `~/Library/Logs/gmail-proton-prune.log`.
+
+A Mac asleep at 10:00 runs the job on wake; a Mac that is powered off skips that week.
