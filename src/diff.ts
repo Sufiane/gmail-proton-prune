@@ -80,3 +80,11 @@ export function exceedsRatio(flaggedCount: number, scannedCount: number, maxRati
 
   return flaggedCount / scannedCount > maxRatio;
 }
+
+export function findOrphanIds(
+  allMailIds: ReadonlySet<string>,
+  keptIds: ReadonlySet<string>,
+  trashIds: ReadonlySet<string>,
+): Set<string> {
+  return new Set([...allMailIds].filter((id) => !keptIds.has(id) && !trashIds.has(id)));
+}

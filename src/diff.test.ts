@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   exceedsRatio,
   findDeletedInProton,
+  findOrphanIds,
   folderRole,
   isConfirmed,
   normalizeMessageId,
@@ -140,6 +141,22 @@ describe('exceedsRatio', () => {
   describe('when nothing was scanned', () => {
     it('returns false', () => {
       assert.equal(exceedsRatio(0, 0, 0.3), false);
+    });
+  });
+});
+
+describe('findOrphanIds', () => {
+  describe('when an All Mail id is in no kept folder and not in Trash', () => {
+    it('returns it', () => {
+      const orphans = findOrphanIds(new Set(['kept', 'trashed', 'snoozed']), new Set(['kept']), new Set(['trashed']));
+
+      assert.deepEqual([...orphans], ['snoozed']);
+    });
+  });
+
+  describe('when every All Mail id is kept or trashed', () => {
+    it('returns nothing', () => {
+      assert.equal(findOrphanIds(new Set(['kept', 'trashed']), new Set(['kept']), new Set(['trashed'])).size, 0);
     });
   });
 });

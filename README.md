@@ -7,6 +7,7 @@ Assumes all Gmail mail reaches Proton (history imported via Easy Switch + forwar
 - Scans `[Gmail]/All Mail`, excluding Sent, Drafts and Chats. Gmail's Spam and Trash are not in All Mail.
 - Ignores mail younger than `MIN_AGE_DAYS` because of forwarding delay.
 - Mail without a `Message-ID` is listed and left untouched.
+- Proton mail in All Mail but in no folder Bridge exposes (e.g. snoozed) counts as kept.
 - Aborts if any mailbox fetch comes back short (for example, an incomplete Bridge sync).
 - `--apply` only **moves** mail to Gmail Trash (recoverable for 30 days). Nothing is expunged.
 - `--apply` aborts if the flagged share exceeds `MAX_FLAGGED_RATIO` (default 0.05), then asks for y/N confirmation.

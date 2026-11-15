@@ -7,6 +7,7 @@ NODE_BIN="${NODE_BIN:-$(command -v node)}"
 BRIDGE_APP="Proton Mail Bridge"
 BRIDGE_PORT="${PROTON_BRIDGE_PORT:-1143}"
 ATTEMPTS=4
+PRUNE_ARGS=(${=PRUNE_ARGS:---apply --yes})
 RETRY_DELAY_SECONDS=300
 
 notify() {
@@ -36,26 +37,27 @@ fi
 # Bridge needs time to catch up after launch; the CLI aborts on a partial sync, so retry.
 [[ $started_bridge -eq 1 ]] && sleep "$RETRY_DELAY_SECONDS"
 
-status=1
+# zsh reserves $status, hence exit_code.
+exit_code=1
 
 for attempt in {1..$ATTEMPTS}; do
-  output=$(cd "$REPO_DIR" && "$NODE_BIN" --env-file=.env src/cli.ts --apply --yes 2>&1)
-  status=$?
+  output=$(cd "$REPO_DIR" && "$NODE_BIN" --env-file=.env src/cli.ts "${PRUNE_ARGS[@]}" 2>&1)
+  exit_code=$?
   echo "$output"
 
-  [[ $status -eq 0 ]] && break
+  [[ $exit_code -eq 0 ]] && break
 
-  echo "attempt $attempt failed (exit $status)"
+  echo "attempt $attempt failed (exit $exit_code)"
   [[ $attempt -lt $ATTEMPTS ]] && sleep "$RETRY_DELAY_SECONDS"
 done
 
 [[ $started_bridge -eq 1 ]] && osascript -e "quit app \"$BRIDGE_APP\""
 
-if [[ $status -eq 0 ]]; then
-  summary=$(echo "$output" | grep -E '^(Done:|Scanned )' | tail -1)
+if [[ $exit_code -eq 0 ]]; then
+  summary=$(echo "$output" | grep -E '^(Gmail vs Proton:|Done:)' | tr '\n' ' ')
   notify "${summary:-Run finished.}"
 else
-  notify "Failed: $(echo "$output" | tail -1). See ~/Library/Logs/gmail-proton-prune.log"
+  notify "Failed: $(echo "$output" | tail -2 | tr '\n' ' ') See ~/Library/Logs/gmail-proton-prune.log"
 fi
 
-exit $status
+exit $exit_code
