@@ -166,7 +166,12 @@ async function run(): Promise<void> {
   }
 }
 
+// weekly-prune.sh skips retries on this code: a re-run gives the same ratio.
+const RATIO_EXCEEDED_EXIT_CODE = 2;
+
 run().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
+  const message = error instanceof Error ? error.message : error;
+
+  console.error(message);
+  process.exitCode = message === 'flagged_ratio_exceeded' ? RATIO_EXCEEDED_EXIT_CODE : 1;
 });

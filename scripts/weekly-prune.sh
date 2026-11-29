@@ -57,6 +57,12 @@ for attempt in {1..$ATTEMPTS}; do
 
   [[ $exit_code -eq 0 ]] && break
 
+  # 2 = flagged_ratio_exceeded (see src/cli.ts): deterministic, retrying won't change it.
+  if [[ $exit_code -eq 2 ]]; then
+    echo "flagged ratio exceeded, not retrying"
+    break
+  fi
+
   echo "attempt $attempt failed (exit $exit_code)"
   [[ $attempt -lt $ATTEMPTS ]] && sleep "$RETRY_DELAY_SECONDS"
 done
