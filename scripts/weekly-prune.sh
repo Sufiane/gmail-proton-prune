@@ -14,6 +14,16 @@ notify() {
   osascript -e "display notification \"$1\" with title \"gmail-proton-prune\""
 }
 
+# Banners vanish unseen; a failure needs a dialog that stays until dismissed.
+# Blocks on purpose: launchd kills a job's leftover background processes when it exits.
+alert_failure() {
+  osascript \
+    -e 'on run argv' \
+    -e 'display alert "gmail-proton-prune: nothing was deleted" message (item 1 of argv) as critical' \
+    -e 'end run' \
+    "$1" >/dev/null 2>&1
+}
+
 echo "=== $(date) ==="
 
 started_bridge=0
@@ -30,7 +40,7 @@ done
 
 if ! nc -z 127.0.0.1 "$BRIDGE_PORT" 2>/dev/null; then
   echo "bridge_not_listening"
-  notify "Bridge did not start, nothing pruned."
+  alert_failure "Bridge did not start. See ~/Library/Logs/gmail-proton-prune.log"
   exit 1
 fi
 
@@ -57,7 +67,9 @@ if [[ $exit_code -eq 0 ]]; then
   summary=$(echo "$output" | grep -E '^(Gmail vs Proton:|Done:)' | tr '\n' ' ')
   notify "${summary:-Run finished.}"
 else
-  notify "Failed: $(echo "$output" | tail -2 | tr '\n' ' ') See ~/Library/Logs/gmail-proton-prune.log"
+  alert_failure "$(echo "$output" | tail -3 | tr '\n' ' ')
+
+See ~/Library/Logs/gmail-proton-prune.log"
 fi
 
 exit $exit_code
