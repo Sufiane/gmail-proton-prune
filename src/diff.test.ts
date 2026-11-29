@@ -127,20 +127,20 @@ describe('findDeletedInProton', () => {
 
 describe('exceedsRatio', () => {
   describe('when flagged share is above the max', () => {
-    it('returns true', () => {
-      assert.equal(exceedsRatio(31, 100, 0.3), true);
+    it('flags it as exceeding with the ratio', () => {
+      assert.deepEqual(exceedsRatio(31, 100, 0.3), { ratio: 0.31, exceeds: true });
     });
   });
 
   describe('when flagged share is at or below the max', () => {
-    it('returns false', () => {
-      assert.equal(exceedsRatio(30, 100, 0.3), false);
+    it('does not flag it, with the ratio', () => {
+      assert.deepEqual(exceedsRatio(30, 100, 0.3), { ratio: 0.3, exceeds: false });
     });
   });
 
   describe('when nothing was scanned', () => {
-    it('returns false', () => {
-      assert.equal(exceedsRatio(0, 0, 0.3), false);
+    it('returns a zero ratio, not exceeding', () => {
+      assert.deepEqual(exceedsRatio(0, 0, 0.3), { ratio: 0, exceeds: false });
     });
   });
 });

@@ -125,10 +125,10 @@ async function run(): Promise<void> {
       console.log(`Full list: ${await writeCsv(flagged)}`);
     }
 
-    const tooMany = exceedsRatio(flagged.length, scanned.mails.length, config.maxFlaggedRatio);
+    const { exceeds: tooMany, ratio} = exceedsRatio(flagged.length, scanned.mails.length, config.maxFlaggedRatio);
 
     if (tooMany) {
-      console.warn(`\nWARNING: flagged share exceeds MAX_FLAGGED_RATIO=${config.maxFlaggedRatio}. Matching may be broken.`);
+      console.warn(`\nWARNING: flagged share exceeds MAX_FLAGGED_RATIO=${config.maxFlaggedRatio}. Matching may be broken. current ratio: ${ratio}`);
     }
 
     if (!apply) {

@@ -73,12 +73,16 @@ export function findDeletedInProton(
   return { flagged, skippedWithoutId };
 }
 
-export function exceedsRatio(flaggedCount: number, scannedCount: number, maxRatio: number): boolean {
+export function exceedsRatio(flaggedCount: number, scannedCount: number, maxRatio: number): {
+  ratio: number; exceeds: boolean;
+} {
   if (scannedCount === 0) {
-    return false;
+    return { ratio: 0, exceeds: false };
   }
 
-  return flaggedCount / scannedCount > maxRatio;
+  const ratio = flaggedCount / scannedCount;
+
+  return {ratio, exceeds: ratio > maxRatio };
 }
 
 export function findOrphanIds(
